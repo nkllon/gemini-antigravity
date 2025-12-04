@@ -1,0 +1,172 @@
+@prefix sdda: <https://nkllon.org/ontologies/spec-driven-antigravity#> .
+@prefix fort: <https://nkllon.org/ontologies/fort-core#> .
+@prefix ag:   <https://antigravity.google/ontology#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+#################################################################
+# Core classes
+#################################################################
+
+sdda:Spec a owl:Class ;
+  rdfs:label "Spec" ;
+  rdfs:comment "A source-of-truth description of desired behavior, constraints, and acceptance criteria." .
+
+sdda:Plan a owl:Class ;
+  rdfs:label "Plan" ;
+  rdfs:comment "Derived task graph produced from a Spec for execution by agents in Antigravity." .
+
+sdda:Task a owl:Class ;
+  rdfs:label "Task" ;
+  rdfs:comment "A unit of work that can be assigned to an agent or human and traced back to a Plan and Spec." .
+
+sdda:Artifact a owl:Class ;
+  rdfs:label "Artifact" ;
+  rdfs:comment "Any verifiable output (code, tests, logs, screenshots, walkthroughs) produced by Tasks." ;
+  rdfs:subClassOf prov:Entity .
+
+sdda:ImplementationArtifact a owl:Class ;
+  rdfs:subClassOf sdda:Artifact ;
+  rdfs:label "Implementation Artifact" ;
+  rdfs:comment "Code, configuration, schemas, or scripts produced to satisfy the Spec." .
+
+sdda:TestArtifact a owl:Class ;
+  rdfs:subClassOf sdda:Artifact ;
+  rdfs:label "Test Artifact" ;
+  rdfs:comment "Unit/integration/e2e tests, test data, and test runs that verify the Spec." .
+
+sdda:ReviewArtifact a owl:Class ;
+  rdfs:subClassOf sdda:Artifact ;
+  rdfs:label "Review Artifact" ;
+  rdfs:comment "Mission reports, agent logs, walkthroughs, risk notes, and human review comments." .
+
+sdda:Workspace a owl:Class ;
+  rdfs:label "Workspace" ;
+  rdfs:comment "A bounded execution context in Antigravity: repo + editor + terminal + browser state." .
+
+sdda:ToolInvocation a owl:Class ;
+  rdfs:label "Tool Invocation" ;
+  rdfs:comment "A concrete call to editor, terminal, browser, or external tools under Antigravity." ;
+  rdfs:subClassOf prov:Activity .
+
+sdda:Agent a owl:Class ;
+  rdfs:label "Agent" ;
+  rdfs:comment "An autonomous AI worker (e.g., Gemini 3 Pro agent) executing Tasks in Antigravity." ;
+  rdfs:subClassOf prov:Agent .
+
+sdda:HumanDeveloper a owl:Class ;
+  rdfs:label "Human Developer" ;
+  rdfs:comment "The supervising human acting as architect, spec owner, and safety gate." ;
+  rdfs:subClassOf prov:Agent .
+
+sdda:PDCAStage a owl:Class ;
+  rdfs:label "PDCA Stage" ;
+  rdfs:comment "Named phase of the Plan-Do-Check-Act loop for a Task or Plan." .
+
+sdda:Risk a owl:Class ;
+  rdfs:label "Risk" ;
+  rdfs:comment "A potential failure mode in the spec-driven workflow (hallucination, exfiltration, etc.)." .
+
+sdda:ControlMeasure a owl:Class ;
+  rdfs:label "Control Measure" ;
+  rdfs:comment "A safeguard or constraint applied to reduce likelihood/impact of a Risk." .
+
+#################################################################
+# Object properties
+#################################################################
+
+sdda:hasSpec a owl:ObjectProperty ;
+  rdfs:domain sdda:Plan ;
+  rdfs:range  sdda:Spec ;
+  rdfs:comment "Plan is derived from this Spec." .
+
+sdda:realizesPlan a owl:ObjectProperty ;
+  rdfs:domain sdda:Task ;
+  rdfs:range  sdda:Plan ;
+  rdfs:comment "Task contributes to the realization of a Plan." .
+
+sdda:performedBy a owl:ObjectProperty ;
+  rdfs:domain sdda:Task ;
+  rdfs:range  prov:Agent ;
+  rdfs:comment "Task is performed by an Agent or HumanDeveloper." .
+
+sdda:producesArtifact a owl:ObjectProperty ;
+  rdfs:domain sdda:Task ;
+  rdfs:range  sdda:Artifact ;
+  rdfs:comment "Task produces one or more Artifacts." .
+
+sdda:implementsSpec a owl:ObjectProperty ;
+  rdfs:domain sdda:ImplementationArtifact ;
+  rdfs:range  sdda:Spec ;
+  rdfs:comment "Implementation artifact claims to implement some part of the Spec." .
+
+sdda:verifiesSpec a owl:ObjectProperty ;
+  rdfs:domain sdda:TestArtifact ;
+  rdfs:range  sdda:Spec ;
+  rdfs:comment "Test artifact is intended to verify some aspect of the Spec." .
+
+sdda:documentsWork a owl:ObjectProperty ;
+  rdfs:domain sdda:ReviewArtifact ;
+  rdfs:range  sdda:Task ;
+  rdfs:comment "Review artifact documents how a Task was executed or evaluated." .
+
+sdda:runsIn a owl:ObjectProperty ;
+  rdfs:domain sdda:Task ;
+  rdfs:range  sdda:Workspace ;
+  rdfs:comment "Task is executed within a given Workspace in Antigravity." .
+
+sdda:usesTool a owl:ObjectProperty ;
+  rdfs:domain sdda:Task ;
+  rdfs:range  sdda:ToolInvocation ;
+  rdfs:comment "Task triggers one or more ToolInvocations (editor, terminal, browser)." .
+
+sdda:hasStage a owl:ObjectProperty ;
+  rdfs:domain sdda:Task ;
+  rdfs:range  sdda:PDCAStage ;
+  rdfs:comment "Current PDCA stage of a Task." .
+
+sdda:hasRisk a owl:ObjectProperty ;
+  rdfs:domain [ owl:unionOf ( sdda:Plan sdda:Task sdda:Artifact ) ] ;
+  rdfs:range  sdda:Risk ;
+  rdfs:comment "Risk associated with a Plan, Task, or Artifact." .
+
+sdda:mitigatedBy a owl:ObjectProperty ;
+  rdfs:domain sdda:Risk ;
+  rdfs:range  sdda:ControlMeasure ;
+  rdfs:comment "Control measures that mitigate this Risk." .
+
+sdda:supervises a owl:ObjectProperty ;
+  rdfs:domain sdda:HumanDeveloper ;
+  rdfs:range  sdda:Agent ;
+  rdfs:comment "HumanDeveloper responsible for supervising given Agent." .
+
+sdda:delegatesTo a owl:ObjectProperty ;
+  rdfs:domain sdda:HumanDeveloper ;
+  rdfs:range  sdda:Task ;
+  rdfs:comment "HumanDeveloper delegates Task to agents via Antigravity." .
+
+#################################################################
+# Datatype properties
+#################################################################
+
+sdda:hasAutonomyLevel a owl:DatatypeProperty ;
+  rdfs:domain sdda:Agent ;
+  rdfs:range  xsd:string ;
+  rdfs:comment "Configured autonomy level (e.g., 'read-only', 'ask-to-run', 'full-exec')." .
+
+sdda:hasCriticality a owl:DatatypeProperty ;
+  rdfs:domain sdda:Task ;
+  rdfs:range  xsd:string ;
+  rdfs:comment "Rough criticality band: low/medium/high corresponding to blast radius." .
+
+sdda:hasRiskRating a owl:DatatypeProperty ;
+  rdfs:domain sdda:Risk ;
+  rdfs:range  xsd:string ;
+  rdfs:comment "Risk evaluation such as 'Low', 'Medium', 'High', optionally encoded as L/M/H or numeric." .
+
+sdda:hasStageName a owl:DatatypeProperty ;
+  rdfs:domain sdda:PDCAStage ;
+  rdfs:range  xsd:string ;
+  rdfs:comment "Label: 'Plan', 'Do', 'Check', or 'Act' (or Fort-specific extensions)." .
